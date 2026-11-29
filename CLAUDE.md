@@ -542,6 +542,7 @@ Edit `src/components/KoFiWidget.tsx`
 - **Protects:** all `/admin/*` routes
 - **API write routes** also check auth individually via `src/lib/auth.ts` (`requireAuth` helper reads the `Authorization` header)
 - **Credentials:** `ADMIN_USER` / `ADMIN_PASSWORD` env vars — server-only, never exposed to the client. Admin client `fetch()` calls do **not** attach an explicit `Authorization` header; once the user authenticates to the middleware on `/admin`, the browser caches the Basic Auth credentials for the `WLW Admin` realm and preemptively re-sends them on subsequent same-origin requests to `/api/*` write endpoints (which share the same realm via their 401 `WWW-Authenticate` header).
+- **No caching:** `src/app/admin/layout.tsx` is a server layout exporting `dynamic = 'force-dynamic'` (the client sidebar lives in `AdminShell.tsx`), and the middleware sets `Cache-Control: private, no-store` on authenticated responses. Do not let admin pages become static again: when they were prerendered, Vercel's CDN cached an empty 304 for `/admin/plays` with a one-year `s-maxage`, which left the admin as a blank page in production only.
 - **Logout:** POST to `/api/admin/logout` returns 401 + `WWW-Authenticate` header, which causes the browser to drop the cached Basic Auth credentials; page then redirects to `/admin` to re-prompt
 
 ---
