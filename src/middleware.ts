@@ -30,7 +30,10 @@ export function middleware(request: NextRequest) {
     })
   }
 
-  return NextResponse.next()
+  // Authenticated pages must never be stored by the CDN or a shared cache.
+  const response = NextResponse.next()
+  response.headers.set('Cache-Control', 'private, no-store')
+  return response
 }
 
 export const config = {
